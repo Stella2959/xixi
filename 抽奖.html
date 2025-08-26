@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>七夕节专属抽奖活动</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #fff0f5 0%, #ffe6ee 100%);
+            color: #333;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #d3397e 0%, #a32262 100%);
+            color: white;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 20px rgba(163, 34, 98, 0.3);
+        }
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        .subtitle {
+            font-size: 1.4rem;
+            opacity: 0.9;
+        }
+        .content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+        .wheel-container {
+            flex: 1;
+            min-width: 350px;
+            max-width: 500px;
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        .wheel-title {
+            color: #d3397e;
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .wheel-title::before {
+            content: "🎁";
+            margin-right: 10px;
+        }
+        .wheel-subtitle {
+            color: #ff4d94;
+            font-weight: bold;
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+        }
+        .wheel {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 0 auto 25px;
+        }
+        .wheel-bg {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: conic-gradient(
+                #ffb6c1, #ffc6d0, #ffd6e0, #ffe6ee,
+                #e6eeff, #d6e0ff, #c6d0ff, #b6c1ff
+            );
+            position: relative;
+            overflow: hidden;
+            transition: transform 3s cubic-bezier(0.17, 0.67, 0.83, 0.67);
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+        }
+        .wheel-center {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            background: #d3397e;
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+        }
+        .wheel-pointer {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 40px;
+            color: #d3397e;
+            z-index: 20;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+        }
+        .prize-item {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: 50%;
+            height: 50%;
+            transform-origin: bottom left;
+            text-align: center;
+            padding-top: 20px;
+        }
+        .prize-text {
+            transform: rotate(90deg);
+            font-weight: bold;
+            color: #d3397e;
+            width: 100px;
+        }
+        .spin-btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 50px;
+            background: linear-gradient(135deg, #ff8bb3 0%, #d3397e 100%);
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(211, 57, 126, 0.4);
+            margin-top: 15px;
+        }
+        .spin-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(211, 57, 126, 0.5);
+        }
+        .spin-btn:active {
+            transform: translateY(1px);
+        }
+        .spin-btn:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f9f0f5;
+            border-radius: 10px;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            color: #d3397e;
+            font-weight: bold;
+            border: 2px dashed #ff4d94;
+        }
+        .counter {
+            margin-top: 15px;
+            font-size: 1.1rem;
+            color: #d3397e;
+        }
+        .instructions {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+        .instructions h2 {
+            color: #d3397e;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .instructions-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .instructions-box {
+            flex: 1;
+            min-width: 300px;
+            padding: 20px;
+            background: #f9f0f5;
+            border-radius: 10px;
+        }
+        .instructions-box h3 {
+            color: #d3397e;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        .instructions-box h3::before {
+            content: "💝";
+            margin-right: 10px;
+        }
+        .instructions-box ul {
+            list-style-type: none;
+            padding-left: 10px;
+        }
+        .instructions-box li {
+            padding: 8px 0;
+            border-bottom: 1px dashed #ffc0cb;
+            display: flex;
+            align-items: center;
+        }
+        .instructions-box li::before {
+            content: "🎯";
+            margin-right: 10px;
+        }
+        .history-panel {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+        .history-panel h2 {
+            color: #d3397e;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .history-tabs {
+            display: flex;
+            border-bottom: 2px solid #ff4d94;
+            margin-bottom: 20px;
+        }
+        .history-tab {
+            padding: 10px 20px;
+            background: #f9f0f5;
+            border: none;
+            border-top-left-radius: 8px;
+            border-top-right-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #d3397e;
+        }
+        .history-tab.active {
+            background: #ff4d94;
+            color: white;
+        }
+        .history-content {
+            display: none;
+        }
+        .history-content.active {
+            display: block;
+        }
+        .history-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .history-item {
+            padding: 12px;
+            border-bottom: 1px dashed #ffc0cb;
+            display: flex;
+            justify-content: space-between;
+        }
+        .history-item:nth-child(even) {
+            background: #f9f0f5;
+        }
+        .history-date {
+            color: #888;
+            font-size: 0.9rem;
+        }
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        .points-info {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .points-info h2 {
+            color: #d3397e;
+            margin-bottom: 15px;
+        }
+        .points-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .point-item {
+            background: linear-gradient(135deg, #ffd6e7 0%, #ffefef 100%);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid #ffc0cb;
+        }
+        .point-value {
+            font-size: 1.3rem;
+            color: #d3397e;
+            font-weight: bold;
+        }
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+            .subtitle {
+                font-size: 1.1rem;
+            }
+            .wheel {
+                width: 250px;
+                height: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>七夕节 · 专属抽奖活动</h1>
+            <div class="subtitle">转动转盘，赢取专属福利</div>
+        </header>
+
+        <div class="points-info">
+            <h2>🎁 积分规则</h2>
+            <div class="points-grid">
+                <div class="point-item">
+                    <div class="point-value">打赏 52元 = 5分</div>
+                </div>
+                <div class="point-item">
+                    <div class="point-value">打赏 188元 = 20分</div>
+                </div>
+                <div class="point-item">
+                    <div class="point-value">打赏 288元 = 30分</div>
+                </div>
+                <div class="point-item">
+                    <div class="point-value">打赏 520元 = 52分</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="content">
+            <!-- 初级抽奖转盘 -->
+            <div class="wheel-container">
+                <div class="wheel-title">初级抽奖</div>
+                <div class="wheel-subtitle">10积分/次（随机抽取奖励）</div>
+                <div class="wheel">
+                    <div class="wheel-pointer">⬇</div>
+                    <div class="wheel-bg" id="wheel-bg-primary">
+                        <!-- 奖项将由JS生成 -->
+                    </div>
+                    <div class="wheel-center">抽奖</div>
+                </div>
+                <button class="spin-btn" id="spin-primary">开始抽奖</button>
+                <div class="counter" id="counter-primary">今日已抽奖: 0次</div>
+                <div class="result" id="result-primary">等待抽奖...</div>
+            </div>
+
+            <!-- 中级抽奖转盘 -->
+            <div class="wheel-container">
+                <div class="wheel-title">中级抽奖</div>
+                <div class="wheel-subtitle">30积分/次（随机抽取奖励）</div>
+                <div class="wheel">
+                    <div class="wheel-pointer">⬇</div>
+                    <div class="wheel-bg" id="wheel-bg-intermediate">
+                        <!-- 奖项将由JS生成 -->
+                    </div>
+                    <div class="wheel-center">抽奖</div>
+                </div>
+                <button class="spin-btn" id="spin-intermediate">开始抽奖</button>
+                <div class="counter" id="counter-intermediate">今日已抽奖: 0次</div>
+                <div class="result" id="result-intermediate">等待抽奖...</div>
+            </div>
+        </div>
+
+        <div class="history-panel">
+            <h2>📝 抽奖记录</h2>
+            <div class="history-tabs">
+                <button class="history-tab active" data-tab="primary-history">初级抽奖记录</button>
+                <button class="history-tab" data-tab="intermediate-history">中级抽奖记录</button>
+            </div>
+            <div class="history-content active" id="primary-history">
+                <div class="history-list" id="primary-history-list">
+                    <div class="history-item">
+                        <span>暂无抽奖记录</span>
+                        <span class="history-date"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="history-content" id="intermediate-history">
+                <div class="history-list" id="intermediate-history-list">
+                    <div class="history-item">
+                        <span>暂无抽奖记录</span>
+                        <span class="history-date"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="instructions">
+            <h2>抽奖奖品说明</h2>
+            <div class="instructions-content">
+                <div class="instructions-box">
+                    <h3>初级奖品</h3>
+                    <ul>
+                        <li>七夕限定情侣头像（12小时版）</li>
+                        <li>七夕专属"早安"语音（不少于15秒）</li>
+                        <li>七夕专属"晚安"语音（不少于15秒）</li>
+                        <li>甜蜜叫醒服务 1次</li>
+                        <li>心动红包</li>
+                    </ul>
+                </div>
+                <div class="instructions-box">
+                    <h3>中级奖品</h3>
+                    <ul>
+                        <li>七夕情侣头像（三天专属版）</li>
+                        <li>甜蜜叫醒服务 3天</li>
+                        <li>连续 3 晚语音陪伴（每次15-30分钟）</li>
+                        <li>七夕专属"真心话/小测试"</li>
+                        <li>七夕专属"520字表白信"</li>
+                        <li>七夕限定陪聊照片 3张</li>
+                        <li>优先预约权（陪聊时段优先安排）</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>© 2023 七夕节专属活动 | 甜蜜七夕 · 专属定制 · 限时福利</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 初级奖品列表
+            const primaryPrizes = [
+                "七夕限定情侣头像（12小时版）",
+                "七夕专属'早安'语音",
+                "七夕专属'晚安'语音",
+                "甜蜜叫醒服务 1次",
+                "心动红包",
+                "谢谢参与"
+            ];
+            
+            // 中级奖品列表
+            const intermediatePrizes = [
+                "七夕情侣头像（三天专属版）",
+                "甜蜜叫醒服务 3天",
+                "连续 3 晚语音陪伴",
+                "七夕专属'真心话/小测试'",
+                "七夕专属'520字表白信'",
+                "七夕限定陪聊照片 3张",
+                "优先预约权",
+                "谢谢参与"
+            ];
+            
+            // 抽奖记录
+            let primaryHistory = [];
+            let intermediateHistory = [];
+            let primaryCount = 0;
+            let intermediateCount = 0;
+            
+            // 初始化转盘
+            function initWheel(wheelId, prizes) {
+                const wheel = document.getElementById(wheelId);
+                wheel.innerHTML = '';
+                
+                const angle = 360 / prizes.length;
+                
+                prizes.forEach((prize, index) => {
+                    const item = document.createElement('div');
+                    item.className = 'prize-item';
+                    item.style.transform = `rotate(${index * angle}deg)`;
+                    
+                    const text = document.createElement('div');
+                    text.className = 'prize-text';
+                    text.textContent = prize;
+                    
+                    item.appendChild(text);
+                    wheel.appendChild(item);
+                });
+            }
+            
+            // 初始化两个转盘
+            initWheel('wheel-bg-primary', primaryPrizes);
+            initWheel('wheel-bg-intermediate', intermediatePrizes);
+            
+            // 更新计数器显示
+            function updateCounters() {
+                document.getElementById('counter-primary').textContent = `今日已抽奖: ${primaryCount}次`;
+                document.getElementById('counter-intermediate').textContent = `今日已抽奖: ${intermediateCount}次`;
+            }
+            
+            // 更新历史记录显示
+            function updateHistory() {
+                const primaryList = document.getElementById('primary-history-list');
+                const intermediateList = document.getElementById('intermediate-history-list');
+                
+                // 更新初级抽奖历史
+                if (primaryHistory.length === 0) {
+                    primaryList.innerHTML = '<div class="history-item"><span>暂无抽奖记录</span><span class="history-date"></span></div>';
+                } else {
+                    primaryList.innerHTML = primaryHistory.map(item => `
+                        <div class="history-item">
+                            <span>${item.prize}</span>
+                            <span class="history-date">${item.time}</span>
+                        </div>
+                    `).join('');
+                }
+                
+                // 更新中级抽奖历史
+                if (intermediateHistory.length === 0) {
+                    intermediateList.innerHTML = '<div class="history-item"><span>暂无抽奖记录</span><span class="history-date"></span></div>';
+                } else {
+                    intermediateList.innerHTML = intermediateHistory.map(item => `
+                        <div class="history-item">
+                            <span>${item.prize}</span>
+                            <span class="history-date">${item.time}</span>
+                        </div>
+                    `).join('');
+                }
+            }
+            
+            // 抽奖函数
+            function spinWheel(wheelId, resultId, prizes, type) {
+                const wheel = document.getElementById(wheelId);
+                const result = document.getElementById(resultId);
+                
+                // 禁用按钮防止重复点击
+                document.getElementById('spin-primary').disabled = true;
+                document.getElementById('spin-intermediate').disabled = true;
+                
+                // 随机决定旋转圈数和最终角度
+                const spins = 5 + Math.random() * 5; // 5-10圈
+                const prizeIndex = Math.floor(Math.random() * prizes.length);
+                const angle = 360 / prizes.length;
+                const finalRotation = 360 * spins + (prizeIndex * angle);
+                
+                // 设置旋转动画
+                wheel.style.transform = `rotate(${-finalRotation}deg)`;
+                
+                // 显示结果
+                setTimeout(() => {
+                    const prize = prizes[prizeIndex];
+                    result.innerHTML = `<span style="color:#ff4d94;font-size:1.3em;">恭喜您！</span><br>获得：${prize}`;
+                    
+                    // 记录抽奖结果
+                    const now = new Date();
+                    const timeString = now.toLocaleTimeString();
+                    
+                    if (type === 'primary') {
+                        primaryCount++;
+                        primaryHistory.unshift({
+                            prize: prize,
+                            time: timeString
+                        });
+                    } else {
+                        intermediateCount++;
+                        intermediateHistory.unshift({
+                            prize: prize,
+                            time: timeString
+                        });
+                    }
+                    
+                    // 更新计数器和历史记录
+                    updateCounters();
+                    updateHistory();
+                    
+                    // 重新启用按钮
+                    document.getElementById('spin-primary').disabled = false;
+                    document.getElementById('spin-intermediate').disabled = false;
+                }, 3000);
+            }
+            
+            // 绑定按钮事件
+            document.getElementById('spin-primary').addEventListener('click', function() {
+                spinWheel('wheel-bg-primary', 'result-primary', primaryPrizes, 'primary');
+            });
+            
+            document.getElementById('spin-intermediate').addEventListener('click', function() {
+                spinWheel('wheel-bg-intermediate', 'result-intermediate', intermediatePrizes, 'intermediate');
+            });
+            
+            // 绑定标签切换事件
+            document.querySelectorAll('.history-tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    // 移除所有active类
+                    document.querySelectorAll('.history-tab').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.history-content').forEach(c => c.classList.remove('active'));
+                    
+                    // 添加active类到当前标签和内容
+                    this.classList.add('active');
+                    document.getElementById(this.dataset.tab).classList.add('active');
+                });
+            });
+        });
+    </script>
+</body>
+</html>
